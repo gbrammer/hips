@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0", "setuptools_scm[toml]>=6.2", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hips"
+description = "Python astronomy package for HiPS"
+readme = "README.rst"
+authors = [
+    {name = "HiPS developers", email = "astropy-dev@googlegroups.com"}
+]
+license = {text = "BSD 3-Clause"} # {file = "LICENSE"}
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+requires-python = ">=3.8"
+dependencies = [
+    "numpy",
+    "aiohttp"
+]
+# dynamic = ["version"]
+version = "0.4.dev"
+
+[tool.setuptools_scm]
+write_to = "hips/version.py"
+
+[project.urls]
+Homepage = "https://github.com/gbrammer/hips"
+Repository = "https://github.com/gbrammer/hips"
+Issues = "https://github.com/gbrammer/hips/issues"
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.0",
+    "build>=0.10.0",
+    "twine>=4.0.0",
+    "flake8"
+]
+
+[tool.setuptools]
+packages = ["hips"]
