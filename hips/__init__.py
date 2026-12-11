@@ -22,7 +22,7 @@ from .draw import *
 from .tiles import *
 from .utils.wcs import WCSGeometry
 
-def cutout_wrapper(xy, frame="icrs", unit="deg", width=128, height=128, fov="3 arcsec", projection="TAN", hips_survey="CDS/P/DSS2/red", precise=True, format="png", progress_bar=False):
+def cutout_wrapper(xy, frame="icrs", unit="deg", width=128, height=-1, scale=1, invert=False, fov="3 arcsec", projection="TAN", hips_survey="CDS/P/DSS2/red", precise=True, format="png", progress_bar=False, **kwargs):
     """
     Get a HiPS cutout at an requested position
 
@@ -35,7 +35,7 @@ def cutout_wrapper(xy, frame="icrs", unit="deg", width=128, height=128, fov="3 a
         coordinate frame and units if scalar coordinates provided
 
     width, height : int
-        Output pixel dimensions
+        Output pixel dimensions.  If ``height < 0``, set ``height = width``.
 
     fov : str
         Output FoV
@@ -62,6 +62,7 @@ def cutout_wrapper(xy, frame="icrs", unit="deg", width=128, height=128, fov="3 a
 
     """
     import os
+    import numpy as np
     from astropy.coordinates import SkyCoord
     # from hips import WCSGeometry
     # from hips import make_sky_image
@@ -70,6 +71,9 @@ def cutout_wrapper(xy, frame="icrs", unit="deg", width=128, height=128, fov="3 a
         coord = xy
     else:
         coord = SkyCoord(*xy, unit=unit, frame=frame)
+
+    if height < 0:
+        height = width
 
     geometry = WCSGeometry.create(
          skydir=coord,
@@ -97,5 +101,27 @@ def cutout_wrapper(xy, frame="icrs", unit="deg", width=128, height=128, fov="3 a
         format,
         progress_bar=progress_bar
     )
+
+    if scale != 1:
+        result.original_image = result.image * 1
+        if result.image.dtype == np.uint8:
+            minmax = (0, 255)
+        else:
+            minmax = (0, 1.)
+
+        result.image = np.clip(
+            result.image * scale, *minmax
+        ).astype(result.image.dtype)
+
+    if invert:
+        if result.image.dtype == np.uint8:
+            max_value = 255
+        else:
+            max_value = 1.
+
+        result.image = max_value - result.image
+        if result.image.ndim == 3:
+            if result.image.shape[2] == 4:
+                result.image[:, :, -1] = max_value
 
     return result

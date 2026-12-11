@@ -191,7 +191,8 @@ class HipsPainter:
 
     def draw_all_tiles(self):
         """Make an empty sky image and draw all the tiles."""
-        image = self._make_empty_sky_image()
+        # image = self._make_empty_sky_image()
+        image = None
         if self.progress_bar:
             from tqdm import tqdm
             tiles = tqdm(self.draw_tiles, desc='Drawing tiles')
@@ -200,19 +201,23 @@ class HipsPainter:
 
         for tile in tiles:
             tile_image = self.warp_image(tile)
+            if image is None:
+                image = np.zeros_like(tile_image)
             # TODO: put better algorithm here instead of summing pixels
             # this can lead to pixels that are painted twice and become to bright
-            if tile_image.ndim == 2:
-                expanded = True
-                tile_image = tile_image[:, :, None]
-            else:
-                expanded = False
+            # if tile_image.ndim == 2:
+            #     expanded = True
+            #     tile_image = tile_image[:, :, None]
+            # else:
+            #     expanded = False
 
-            image += tile_image
+            new_data = np.where(tile_image > 0)
+            image[new_data] = tile_image[new_data]
+            # image += tile_image
 
         # Store the result
-        if expanded:
-            image[:, :, -1] = 255
+        # if expanded:
+        #     image[:, :, -1] = 255
 
         self.float_image = image
 
