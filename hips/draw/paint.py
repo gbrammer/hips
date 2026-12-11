@@ -202,9 +202,18 @@ class HipsPainter:
             tile_image = self.warp_image(tile)
             # TODO: put better algorithm here instead of summing pixels
             # this can lead to pixels that are painted twice and become to bright
+            if tile_image.ndim == 2:
+                expanded = True
+                tile_image = tile_image[:, :, None]
+            else:
+                expanded = False
+
             image += tile_image
 
         # Store the result
+        if expanded:
+            image[:, :, -1] = 255
+
         self.float_image = image
 
     def plot_mpl_hips_tile_grid(self) -> None:
