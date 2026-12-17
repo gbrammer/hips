@@ -118,7 +118,14 @@ class HipsDrawResult:
             hdu = fits.PrimaryHDU(data=self.image, header=self.geometry.fits_header)
             hdu.writeto(filename)
         else:
-            image = Image.fromarray(self.image)
+            # Flip y for Image / array convention
+            if self.image.ndim == 2:
+                image = Image.fromarray(self.image[::-1,:])
+            elif self.image.ndim == 3:
+                image = Image.fromarray(self.image[::-1,:,:])
+            else:
+                image = Image.fromarray(self.image)
+
             image.save(filename)
 
     def plot(self, show_grid: bool = False) -> None:
